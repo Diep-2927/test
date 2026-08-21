@@ -3,6 +3,7 @@ from sqlalchemy import Column, String, Integer, Boolean, DateTime, Text, Foreign
 from sqlalchemy.orm import relationship
 from db.database import Base
 
+
 class Event(Base):
     __tablename__ = "events"
 
@@ -14,10 +15,13 @@ class Event(Base):
     end_date = Column(DateTime)
     owner_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     created_at = Column(DateTime, default=datetime.now, nullable=False)
-    is_deleted = Column(Boolean, default=False)
+    is_deleted = Column(Boolean, default=False, nullable=False)
     deleted_at = Column(DateTime, nullable=True, default=None)
 
-    owner = relationship("User", foreign_keys=[owner_id])
+    owner = relationship(
+        "User",
+        back_populates="events_owned",
+        foreign_keys=[owner_id]
+    )
     staffs = relationship("EventStaff", back_populates="event")
     tasks = relationship("EventTask", back_populates="event")
-    owner = relationship("User", back_populates="events_owned", foreign_keys=[owner_id])
